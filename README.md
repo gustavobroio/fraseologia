@@ -2,10 +2,6 @@
 
 **Sistema de templates para atendimento Field Services** – geração rápida de logs padronizados no dia a dia da equipe de suporte.
 
-![Status do Projeto](https://img.shields.io/badge/status-em%20produ%C3%A7%C3%A3o-brightgreen)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-2.2-blue)
-![License](https://img.shields.io/badge/license-MIT-red)
-
 ---
 
 ## 🚀 Sobre o projeto
