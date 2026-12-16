@@ -50,6 +50,7 @@ function loadComponent(id, file) {
           header.appendChild(intro);
         }
 
+        balancearNavMenu();
         if (typeof destacarMenuAtivo === 'function') destacarMenuAtivo();
         if (typeof loadDarkModePreference === 'function') loadDarkModePreference();
       }
@@ -81,6 +82,73 @@ function ajustarCaminhosParaRaiz(header) {
   header.querySelectorAll('img[src^="../assets/"]').forEach(img => {
     img.setAttribute('src', img.getAttribute('src').replace('../', ''));
   });
+}
+
+/* ============================================
+   BALANCEAMENTO DO MENU DO HEADER
+   ============================================
+   Distribui os itens do menu para preencher a largura do header:
+
+   - Linhas equilibradas (a última não está muito vazia):
+     usa "space-between" — os itens são espalhados de ponta a
+     ponta, sem espaço morto acumulado de um lado só.
+   - Última linha muito curta (menos da metade dos itens da
+     linha mais cheia): usa "center" — centralizar fica melhor
+     do que espalhar poucos itens pela largura toda.
+
+   Roda ao carregar o header e a cada redimensionamento da
+   janela (com debounce). Sempre recomeça do CSS padrão
+   (center), então basta limpar o style inline para reverter. */
+function balancearNavMenu() {
+  const menu = document.querySelector('.nav-menu');
+  if (!menu || menu.children.length < 2) return;
+
+  // Se o menu está oculto (home) não há o que balancear.
+  if (getComputedStyle(menu).display === 'none') return;
+
+  // Agrupa os itens por linha física (mesmo top).
+  const linhas = [];
+  let atual = [];
+  let topAnterior = null;
+  [...menu.children].forEach(li => {
+    const top = Math.round(li.getBoundingClientRect().top);
+    if (topAnterior === null || top === topAnterior) {
+      atual.push(li);
+    } else {
+      linhas.push(atual);
+      atual = [li];
+    }
+    topAnterior = top;
+  });
+  if (atual.length) linhas.push(atual);
+
+  // Uma linha só: centralizado (padrão do CSS) já fica bom.
+  if (linhas.length < 2) {
+    menu.style.removeProperty('justify-content');
+    return;
+  }
+
+  const itensUltima = linhas[linhas.length - 1].length;
+  const itensMaiorLinha = Math.max(...linhas.slice(0, -1).map(l => l.length));
+
+  if (itensUltima * 2 <= itensMaiorLinha) {
+    // Última linha curta demais: centralizar evita buracos estranhos.
+    menu.style.removeProperty('justify-content');
+  } else {
+    menu.style.setProperty('justify-content', 'space-between');
+  }
+}
+
+// Rebalanceia ao redimensionar (debounce de 150ms).
+let balancearNavMenuTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(balancearNavMenuTimer);
+  balancearNavMenuTimer = setTimeout(balancearNavMenu, 150);
+});
+
+// Rebalanceia depois que as fontes carregam (as larguras mudam).
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(balancearNavMenu);
 }
 
 async function carregarComponentes() {

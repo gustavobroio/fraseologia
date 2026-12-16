@@ -80,10 +80,15 @@ body {
 }
 
 /* ========== MENU PRINCIPAL ========== */
+/* O menu ocupa a largura toda do header: por padrão os itens ficam
+   centralizados; o components.js aplica "space-between" (itens
+   espalhados de ponta a ponta) quando as linhas estão equilibradas,
+   evitando o antigo "vazio" sobrando todo de um lado só. */
 .nav-menu {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  justify-content: center;
+  gap: 0.4rem;
   list-style: none;
   padding: 0.5rem 0.75rem;
   margin: 0;
@@ -583,4 +588,89 @@ html.dark-mode .header .home-intro {
 @media (max-width: 640px) {
   .header .home-intro { padding: 0.75rem 0 0.25rem; }
   .home-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
+}
+
+/* ============================================
+   MODELOS PRÉ-CONFIGURADOS — PENDENTE FORNECEDOR
+   ============================================
+   Cards de atalho que preenchem automaticamente
+   "Aguardando o(a)" e o "Motivo da pendência".
+   Visual herdado dos .template-card da home:
+   mesma paleta, raios e sombras do projeto. */
+.modelo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.modelo-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  text-align: left;
+  font-family: inherit;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 0.875rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.modelo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--secondary-light);
+}
+
+.modelo-card .modelo-icone {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.modelo-card .modelo-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.modelo-card .modelo-titulo {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.modelo-card .modelo-descricao {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+/* Modelo selecionado: destaque com a cor primária da paleta.
+   O fundo usa rgba (e não uma cor fixa) para funcionar bem
+   no tema claro e no escuro sem regra extra. */
+.modelo-card.ativo {
+  border-color: var(--primary);
+  background: rgba(206, 22, 29, 0.06);
+  box-shadow: 0 0 0 2px rgba(206, 22, 29, 0.15);
+}
+
+.modelo-card.ativo .modelo-titulo {
+  color: var(--primary);
+}
+
+.modelo-card.ativo .modelo-titulo::before {
+  content: "✓ ";
+}
+
+html.dark-mode .modelo-card.ativo {
+  background: rgba(206, 22, 29, 0.14);
+}
+
+/* No modo escuro o vermelho primário escurece — usando o tom claro
+   da paleta (mesmo padrão dos hovers em dark mode) para manter a
+   legibilidade do título e do check do card selecionado. */
+html.dark-mode .modelo-card.ativo .modelo-titulo {
+  color: var(--primary-light);
 }

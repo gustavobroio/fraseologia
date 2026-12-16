@@ -28,6 +28,38 @@
     </div>
     <hr>
 
+    <!-- MODELOS PRÉ-CONFIGURADOS (opcional): preenchem automaticamente o
+         "Aguardando o(a)" e o "Motivo da pendência". Os campos continuam
+         editáveis e o preenchimento manual continua funcionando igual. -->
+    <div class="form-group" style="margin-bottom: 1.25rem;">
+      <label>⚡ Modelos pré-configurados (opcional)</label>
+      <div class="modelo-grid">
+        <button type="button" class="modelo-card" data-modelo="expedicao" onclick="selecionarModelo('expedicao')">
+          <span class="modelo-icone">🚚</span>
+          <span class="modelo-textos">
+            <span class="modelo-titulo">Aguardando Expedição</span>
+            <span class="modelo-descricao">Aguardando rastreio do equipamento</span>
+          </span>
+        </button>
+
+        <button type="button" class="modelo-card" data-modelo="transportadora" onclick="selecionarModelo('transportadora')">
+          <span class="modelo-icone">📦</span>
+          <span class="modelo-textos">
+            <span class="modelo-titulo">Aguardando Transportadora</span>
+            <span class="modelo-descricao">Aguardando entrega do equipamento para o colaborador</span>
+          </span>
+        </button>
+
+        <button type="button" class="modelo-card" data-modelo="correios" onclick="selecionarModelo('correios')">
+          <span class="modelo-icone">📮</span>
+          <span class="modelo-textos">
+            <span class="modelo-titulo">Aguardando Correios</span>
+            <span class="modelo-descricao">Aguardando entrega do equipamento para o colaborador</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
     <div class="form-grid">
       <div class="form-group">
         <label>🏢 Qual o fornecedor</label>
@@ -38,7 +70,7 @@
         <textarea id="motivoAtendimento" rows="3" placeholder="Descreva o motivo do atendimento..."></textarea>
       </div>
       <div class="form-group">
-        <label>⏳ Informe a pendência</label>
+        <label>⏳ Motivo da pendência</label>
         <textarea id="pendenciaFornecedor" rows="3" placeholder="Descreva a pendência..."></textarea>
       </div>
 
@@ -86,6 +118,92 @@
 <script src="../js/components.js"></script>
 
 <script>
+// ============================================
+// MODELOS PRÉ-CONFIGURADOS (Pendente Fornecedor)
+// ============================================
+// Preenchem automaticamente o "Aguardando o(a)" e o
+// "Motivo da pendência". O motivo do atendimento e a
+// previsão de retorno continuam com o usuário, os campos
+// preenchidos continuam editáveis e o preenchimento
+// manual (sem modelo) segue funcionando exatamente como
+// antes — a fraseologia gerada não muda.
+const MODELOS_PENDENCIA = {
+  expedicao: {
+    titulo: 'Aguardando Expedição',
+    fornecedor: 'Expedição',
+    pendencia: 'Aguardando rastreio do equipamento'
+  },
+  transportadora: {
+    titulo: 'Aguardando Transportadora',
+    fornecedor: 'Transportadora',
+    pendencia: 'Aguardando entrega do equipamento para o colaborador'
+  },
+  correios: {
+    titulo: 'Aguardando Correios',
+    fornecedor: 'Correios',
+    pendencia: 'Aguardando entrega do equipamento para o colaborador'
+  }
+};
+
+let modeloAtivo = null;
+
+window.selecionarModelo = function(chave) {
+  const modelo = MODELOS_PENDENCIA[chave];
+  if (!modelo) return;
+
+  // Clicar novamente no modelo já selecionado apenas remove o destaque
+  // do card — nada é apagado, os campos continuam preenchidos e editáveis.
+  if (modeloAtivo === chave) {
+    limparDestaqueModelo();
+    mostrarToast('ℹ️ Modelo desmarcado. Os campos continuam preenchidos.', 'info');
+    return;
+  }
+
+  modeloAtivo = chave;
+
+  // Preenche os campos do modelo escolhido...
+  document.getElementById('fornecedor').value = modelo.fornecedor;
+  document.getElementById('pendenciaFornecedor').value = modelo.pendencia;
+
+  // ...e destaca o card correspondente.
+  document.querySelectorAll('.modelo-card').forEach(card => {
+    card.classList.toggle('ativo', card.dataset.modelo === chave);
+  });
+
+  mostrarToast(`⚡ Modelo "${modelo.titulo}" aplicado! Complete o motivo e a previsão de retorno.`, 'success');
+};
+
+function limparDestaqueModelo() {
+  document.querySelectorAll('.modelo-card.ativo').forEach(card => card.classList.remove('ativo'));
+  modeloAtivo = null;
+}
+
+// Se o usuário editar manualmente os campos preenchidos pelo modelo, o
+// destaque é removido (o conteúdo deixou de ser o do modelo), mas o que
+// foi digitado é preservado.
+['fornecedor', 'pendenciaFornecedor'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    if (!modeloAtivo) return;
+    const modelo = MODELOS_PENDENCIA[modeloAtivo];
+    const fornecedor = document.getElementById('fornecedor').value;
+    const pendencia = document.getElementById('pendenciaFornecedor').value;
+    if (fornecedor !== modelo.fornecedor || pendencia !== modelo.pendencia) {
+      limparDestaqueModelo();
+    }
+  });
+});
+
+// "Limpar" (botão e Ctrl+L) também remove o destaque do modelo,
+// mantendo o comportamento original do resto.
+const limparFormularioOriginal = window.limparFormulario;
+window.limparFormulario = function() {
+  limparFormularioOriginal();
+  limparDestaqueModelo();
+};
+
+// ============================================
+// GERAÇÃO DO LOG (inalterada)
+// ============================================
 window.gerarLog = function() {
   if (!validarCamposObrigatorios()) return;
 
