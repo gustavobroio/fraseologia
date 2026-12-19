@@ -11,6 +11,13 @@
   <link rel="icon" type="image/x-icon" href="../assets/images/serasa_favicon.ico">
   <link rel="stylesheet" href="../css/style.css">
 
+  <style>
+    /* Ajuste para campos de texto ocuparem toda a largura */
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+  </style>
+
 </head>
 
 <body>
@@ -22,29 +29,38 @@
   <!-- CONTEÚDO ESPECÍFICO DA PÁGINA -->
   <div class="card">
     <h1>Início de Atendimento</h1>
-    <p>Inserir esta log ao iniciar o atendimento. Caso necessário, acrescente uma observação no campo abaixo.</p>
+    <p>Inserir esta log ao iniciar o atendimento. Selecione o método de contato e, caso necessário, acrescente uma observação no campo abaixo.</p>
     <div class="dica">
-      ⚠️ <strong>Importante:</strong> O status do chamado deve ser <strong>Em Andamento</strong>.
+      <strong>Importante:</strong> O status do chamado deve ser <strong>Em Andamento</strong>.
     </div>
     <hr>
 
     <div class="form-grid">
       <div class="form-group">
-        <label>📝 Observação (opcional)</label>
+        <label>Método de contato</label>
+        <select id="metodoContato">
+          <option value="" disabled selected>Selecione o método de contato...</option>
+          <option value="Teams">Teams</option>
+          <option value="Telefone">Telefone</option>
+          <option value="Presencial">Presencial</option>
+        </select>
+      </div>
+      <div class="form-group full-width">
+        <label>Observação (opcional)</label>
         <textarea id="observacao" rows="4" placeholder="Acrescente informações adicionais se necessário..."></textarea>
       </div>
     </div>
 
     <div class="button-group">
-      <button class="btn btn-primary" onclick="gerarLog()">📋 Gerar Log</button>
-      <button class="btn btn-secondary" onclick="copiarLog()">📄 Copiar Log</button>
-      <button class="btn btn-secondary" onclick="limparFormulario()">🗑️ Limpar</button>
+      <button class="btn btn-primary" onclick="gerarLog()">Gerar Log</button>
+      <button class="btn btn-secondary" onclick="copiarLog()">Copiar Log</button>
+      <button class="btn btn-secondary" onclick="limparFormulario()">Limpar</button>
     </div>
   </div>
 
   <!-- LOG -->
   <div class="card">
-    <h3>📝 Log gerado (copie e cole no chamado)</h3>
+    <h3>Log gerado (copie e cole no chamado)</h3>
     <div class="log-preview" id="Log">
       Clique em "Gerar Log" para começar
     </div>
@@ -67,13 +83,20 @@
 
 <script>
 window.gerarLog = function() {
+  const metodo = document.getElementById('metodoContato').value;
   const obs = document.getElementById('observacao').value.trim();
-  let logTexto = "Reconhecimento de chamado. Iniciando atendimento nesse momento";
+
+  if (!metodo) {
+    mostrarToast('Por favor, selecione o método de contato!', 'warning');
+    return;
+  }
+
+  let logTexto = `Iniciando atendimento nesse momento via ${metodo}`;
   if (obs) {
     logTexto += "\n" + obs;
   }
   document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
-  mostrarToast('✅ Log gerado!', 'success');
+  mostrarToast('Log gerado!', 'success');
 };
 </script>
 

@@ -1,109 +1,140 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fraseologia - Pendente Fornecedor</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraseologia - Pendente Fornecedor</title>
 
-  <!-- Tema anti-flash: precisa executar ANTES do CSS ser aplicado -->
-  <script src="../js/theme.js"></script>
+<!-- Tema anti-flash: precisa executar ANTES do CSS ser aplicado -->
+<script src="../js/theme.js"></script>
 
-  <link rel="icon" type="image/x-icon" href="../assets/images/serasa_favicon.ico">
-  <link rel="stylesheet" href="../css/style.css">
+<link rel="icon" type="image/x-icon" href="../assets/images/serasa_favicon.ico">
+<link rel="stylesheet" href="../css/style.css">
 
 </head>
 
 <body>
 <div class="container">
 
-  <!-- HEADER (topo + menu) carregado dinamicamente -->
-  <div id="header-placeholder"></div>
+<!-- HEADER (topo + menu) carregado dinamicamente -->
+<div id="header-placeholder"></div>
 
-  <!-- CONTEÚDO ESPECÍFICO DA PÁGINA -->
-  <div class="card">
-    <h1>Pendente Fornecedor</h1>
-    <p>Preencha todos os campos e clique em "Gerar Log".</p>
-    <div class="dica">
-      ⚠️ <strong>Importante:</strong> Status do chamado deve ser <strong>On Hold (Em Espera)</strong> com motivo <strong>Awaiting Vendor (Aguardando Fornecedor)</strong>.
-    </div>
-    <hr>
+<!-- CONTEÚDO ESPECÍFICO DA PÁGINA -->
+<div class="card">
+<h1>Pendente Fornecedor</h1>
+<p>Preencha todos os campos e clique em "Gerar Log".</p>
+<div class="dica">
+<strong>Importante:</strong> Status do chamado deve ser <strong>On Hold (Em Espera)</strong> com motivo <strong>Awaiting Vendor (Aguardando Fornecedor)</strong>.
+</div>
+<hr>
 
-    <!-- MODELOS PRÉ-CONFIGURADOS (opcional): preenchem automaticamente o
-         "Aguardando o(a)" e o "Motivo da pendência". Os campos continuam
-         editáveis e o preenchimento manual continua funcionando igual. -->
-    <div class="form-group" style="margin-bottom: 1.25rem;">
-      <label>⚡ Modelos pré-configurados (opcional)</label>
-      <div class="modelo-grid">
-        <button type="button" class="modelo-card" data-modelo="expedicao" onclick="selecionarModelo('expedicao')">
-          <span class="modelo-icone">🚚</span>
-          <span class="modelo-textos">
-            <span class="modelo-titulo">Aguardando Expedição</span>
-            <span class="modelo-descricao">Aguardando rastreio do equipamento</span>
-          </span>
-        </button>
+<!-- MODELOS PRÉ-CONFIGURADOS (opcional): preenchem automaticamente o
+         "Aguardando o(a)" e o "Motivo da pendência" e exibem o campo de
+         identificação próprio de cada fornecedor (SCTASK, minuta ou
+         rastreio). Os campos continuam editáveis e o preenchimento
+         manual continua funcionando igual. -->
+<div class="form-group" style="margin-bottom: 1.25rem;">
+<label>Modelos pré-configurados (opcional)</label>
+<div class="modelo-grid">
+<button type="button" class="modelo-card" data-modelo="expedicao" onclick="selecionarModelo('expedicao')">
+<span class="modelo-textos">
+<span class="modelo-titulo">Aguardando Expedição</span>
+<span class="modelo-descricao">Aguardando código de rastreio do item enviado no chamado</span>
+</span>
+</button>
 
-        <button type="button" class="modelo-card" data-modelo="transportadora" onclick="selecionarModelo('transportadora')">
-          <span class="modelo-icone">📦</span>
-          <span class="modelo-textos">
-            <span class="modelo-titulo">Aguardando Transportadora</span>
-            <span class="modelo-descricao">Aguardando entrega do equipamento para o colaborador</span>
-          </span>
-        </button>
+<button type="button" class="modelo-card" data-modelo="transportadora" onclick="selecionarModelo('transportadora')">
+<span class="modelo-textos">
+<span class="modelo-titulo">Aguardando Transportadora</span>
+<span class="modelo-descricao">Aguardando entrega do equipamento para o colaborador no código da minuta</span>
+</span>
+</button>
 
-        <button type="button" class="modelo-card" data-modelo="correios" onclick="selecionarModelo('correios')">
-          <span class="modelo-icone">📮</span>
-          <span class="modelo-textos">
-            <span class="modelo-titulo">Aguardando Correios</span>
-            <span class="modelo-descricao">Aguardando entrega do equipamento para o colaborador</span>
-          </span>
-        </button>
-      </div>
-    </div>
+<button type="button" class="modelo-card" data-modelo="correios" onclick="selecionarModelo('correios')">
+<span class="modelo-textos">
+<span class="modelo-titulo">Aguardando Correios</span>
+<span class="modelo-descricao">Aguardando entrega do item na residência do colaborador no código de rastreio</span>
+</span>
+</button>
+</div>
+</div>
 
-    <div class="form-grid">
-      <div class="form-group">
-        <label>🏢 Qual o fornecedor</label>
-        <input type="text" id="fornecedor" placeholder="Ex: Dell, Expedição, etc.">
-      </div>
-      <div class="form-group">
-        <label>📝 Motivo do atendimento</label>
-        <textarea id="motivoAtendimento" rows="3" placeholder="Descreva o motivo do atendimento..."></textarea>
-      </div>
-      <div class="form-group">
-        <label>⏳ Motivo da pendência</label>
-        <textarea id="pendenciaFornecedor" rows="3" placeholder="Descreva a pendência..."></textarea>
-      </div>
+<!-- DADOS DO ENVIO: preenchidos manualmente ou automaticamente pelos
+         modelos acima; todos continuam editáveis. O motivo do
+         atendimento é gerado conforme o "Item a ser enviado". -->
+<div class="form-group" style="margin-bottom: 0.75rem;">
+<label>Dados do envio</label>
+</div>
 
-      <!-- Data e Hora na mesma linha -->
-      <div style="display: flex; gap: 1rem; grid-column: 1 / -1;">
-        <div class="form-group" style="flex: 1;">
-          <label>📅 Data de retorno do Fornecedor</label>
-          <input type="date" id="dataRetorno">
-        </div>
-        <div class="form-group" style="flex: 1;">
-          <label>⏰ Hora de retorno</label>
-          <input type="time" id="horaRetorno" value="09:00">
-        </div>
-      </div>
-    </div>
+<div class="form-grid">
+<div class="form-group">
+<label>Qual o fornecedor</label>
+<input type="text" id="fornecedor" required placeholder="Ex: Dell, Expedição, etc.">
+</div>
+<div class="form-group">
+<label>Item a ser enviado</label>
+<select id="itemEnvio" required>
+<option value="" selected disabled>Selecione o item...</option>
+<option value="periferico">Periférico</option>
+<option value="ativo">Ativo</option>
+</select>
+</div>
+<div class="form-group">
+<label>Motivo do atendimento (automático)</label>
+<input type="text" id="motivoAtendimento" readonly placeholder="Defina o item a ser enviado">
+</div>
 
-    <div class="button-group">
-      <button class="btn btn-primary" onclick="gerarLog()">📋 Gerar Log</button>
-      <button class="btn btn-secondary" onclick="copiarLog()">📄 Copiar Log</button>
-      <button class="btn btn-secondary" onclick="limparFormulario()">🗑️ Limpar</button>
-    </div>
-  </div>
+<!-- CAMPOS DE IDENTIFICAÇÃO (um por modelo): só o campo do modelo
+         selecionado aparece — e passa a ser obrigatório. Nos outros
+         modelos, ou no preenchimento manual, ficam ocultos. O código
+         digitado entra automaticamente no motivo da pendência. -->
+<div class="form-group" id="grupoSctask" style="display: none;">
+<label>Número da SCTASK</label>
+<input type="text" id="sctask" placeholder="Ex.: SCTASK1234567">
+</div>
+<div class="form-group" id="grupoMinuta" style="display: none;">
+<label>Código da minuta</label>
+<input type="text" id="codigoMinuta" placeholder="Ex.: 123456789">
+</div>
+<div class="form-group" id="grupoRastreio" style="display: none;">
+<label>Código de rastreio</label>
+<input type="text" id="codigoRastreio" placeholder="Ex.: BR123456789BR">
+</div>
+<div class="form-group">
+<label>Motivo da pendência</label>
+<textarea id="pendenciaFornecedor" rows="3" required placeholder="Descreva a pendência..."></textarea>
+</div>
 
-  <!-- LOG -->
-  <div class="card">
-    <h3>📝 Log gerado (copie e cole no chamado)</h3>
-    <div class="log-preview" id="Log">
-      Clique em "Gerar Log" para começar
-    </div>
-  </div>
+<!-- Data e Hora na mesma linha -->
+<div style="display: flex; gap: 1rem; grid-column: 1 / -1;">
+<div class="form-group" style="flex: 1;">
+<label>Data de retorno do Fornecedor</label>
+<input type="date" id="dataRetorno" required>
+</div>
+<div class="form-group" style="flex: 1;">
+<label>Hora de retorno</label>
+<input type="time" id="horaRetorno" value="09:00" required>
+</div>
+</div>
+</div>
 
-  <!-- FOOTER carregado dinamicamente -->
-  <div id="footer-placeholder"></div>
+<div class="button-group">
+<button class="btn btn-primary" onclick="gerarLog()">Gerar Log</button>
+<button class="btn btn-secondary" onclick="copiarLog()">Copiar Log</button>
+<button class="btn btn-secondary" onclick="limparFormulario()">Limpar</button>
+</div>
+</div>
+
+<!-- PRÉVIA DA FRASEOLOGIA (atualiza sozinha conforme o preenchimento) -->
+<div class="card">
+<h3>Prévia da fraseologia (copie e cole no chamado)</h3>
+<div class="log-preview" id="Log">
+      A prévia aparece aqui conforme você preenche os campos
+</div>
+</div>
+
+<!-- FOOTER carregado dinamicamente -->
+<div id="footer-placeholder"></div>
 
 </div>
 
@@ -122,30 +153,57 @@
 // MODELOS PRÉ-CONFIGURADOS (Pendente Fornecedor)
 // ============================================
 // Preenchem automaticamente o "Aguardando o(a)" e o
-// "Motivo da pendência". O motivo do atendimento e a
-// previsão de retorno continuam com o usuário, os campos
-// preenchidos continuam editáveis e o preenchimento
-// manual (sem modelo) segue funcionando exatamente como
-// antes — a fraseologia gerada não muda.
+// "Motivo da pendência" e exibem o campo de identificação próprio
+// (SCTASK, minuta ou código de rastreio). A previsão de retorno fica
+// com o usuário, os campos preenchidos continuam editáveis e o
+// preenchimento manual (sem modelo) segue funcionando como antes.
+// Em todos os modelos a pendência cita o identificador, então ela é
+// montada com o valor atual do campo (o que ainda não foi digitado
+// aparece como "________").
 const MODELOS_PENDENCIA = {
   expedicao: {
     titulo: 'Aguardando Expedição',
     fornecedor: 'Expedição',
-    pendencia: 'Aguardando rastreio do equipamento'
+    pendencia: () => 'Aguardando código de rastreio do item enviado no chamado ' + (valorDe('sctask') || '________')
   },
   transportadora: {
     titulo: 'Aguardando Transportadora',
     fornecedor: 'Transportadora',
-    pendencia: 'Aguardando entrega do equipamento para o colaborador'
+    pendencia: () => 'Aguardando entrega do equipamento para o colaborador no código da minuta ' + (valorDe('codigoMinuta') || '________')
   },
   correios: {
     titulo: 'Aguardando Correios',
     fornecedor: 'Correios',
-    pendencia: 'Aguardando entrega do equipamento para o colaborador'
+    pendencia: () => 'Aguardando entrega do item na residência do colaborador no código de rastreio ' + (valorDe('codigoRastreio') || '________')
   }
 };
 
+// Campo de identificação de cada modelo (grupo = form-group exibido,
+// campo = input que entra na pendência).
+const IDENTIFICACAO_POR_MODELO = {
+  expedicao: { grupo: 'grupoSctask', campo: 'sctask' },
+  transportadora: { grupo: 'grupoMinuta', campo: 'codigoMinuta' },
+  correios: { grupo: 'grupoRastreio', campo: 'codigoRastreio' }
+};
+
+// Motivo do atendimento gerado conforme o item selecionado.
+const MOTIVOS_POR_ITEM = {
+  periferico: 'Entrega de periférico na residência do colaborador.',
+  ativo: 'Entrega de ativo na residência do colaborador.'
+};
+
+// Valor de um campo pelo id, já sem espaços nas pontas.
+function valorDe(id) {
+  return (document.getElementById(id)?.value || '').trim();
+}
+
 let modeloAtivo = null;
+
+// Último "Motivo da pendência" gerado automaticamente por um modelo.
+// Enquanto o texto no campo continuar sendo o gerado pelo modelo, ele
+// acompanha o identificador digitado; se o usuário editar a pendência
+// à mão, o que ele digitou é preservado.
+let pendenciaAutomatica = '';
 
 window.selecionarModelo = function(chave) {
   const modelo = MODELOS_PENDENCIA[chave];
@@ -155,86 +213,225 @@ window.selecionarModelo = function(chave) {
   // do card — nada é apagado, os campos continuam preenchidos e editáveis.
   if (modeloAtivo === chave) {
     limparDestaqueModelo();
-    mostrarToast('ℹ️ Modelo desmarcado. Os campos continuam preenchidos.', 'info');
+    ocultarIdentificadores();
+    mostrarToast('Modelo desmarcado. Os campos continuam preenchidos.', 'info');
     return;
   }
 
   modeloAtivo = chave;
 
-  // Preenche os campos do modelo escolhido...
+  // Preenche os campos do modelo escolhido (a pendência já sai com o
+  // identificador digitado até agora)...
   document.getElementById('fornecedor').value = modelo.fornecedor;
-  document.getElementById('pendenciaFornecedor').value = modelo.pendencia;
+  pendenciaAutomatica = modelo.pendencia();
+  document.getElementById('pendenciaFornecedor').value = pendenciaAutomatica;
+
+  // Exibe apenas o campo de identificação do modelo escolhido.
+  definirIdentificacao(chave);
 
   // ...e destaca o card correspondente.
   document.querySelectorAll('.modelo-card').forEach(card => {
     card.classList.toggle('ativo', card.dataset.modelo === chave);
   });
 
-  mostrarToast(`⚡ Modelo "${modelo.titulo}" aplicado! Complete o motivo e a previsão de retorno.`, 'success');
+  atualizarPrevia();
+
+  const identificador = {
+    expedicao: 'o número da SCTASK',
+    transportadora: 'o código da minuta',
+    correios: 'o código de rastreio'
+  }[chave];
+  mostrarToast(
+    `Modelo "${modelo.titulo}" aplicado! Selecione o item a ser enviado, informe ${identificador} e a previsão de retorno.`,
+    'success'
+  );
 };
 
 function limparDestaqueModelo() {
   document.querySelectorAll('.modelo-card.ativo').forEach(card => card.classList.remove('ativo'));
   modeloAtivo = null;
+  // Sem modelo ativo, nenhum identificador é obrigatório (os que
+  // estiverem visíveis continuam aparecendo, apenas deixam de ser
+  // exigidos na validação).
+  Object.values(IDENTIFICACAO_POR_MODELO).forEach(({ campo }) => {
+    document.getElementById(campo).required = false;
+  });
 }
 
-// Se o usuário editar manualmente os campos preenchidos pelo modelo, o
-// destaque é removido (o conteúdo deixou de ser o do modelo), mas o que
-// foi digitado é preservado.
-['fornecedor', 'pendenciaFornecedor'].forEach(id => {
-  document.getElementById(id).addEventListener('input', () => {
+// ============================================
+// CAMPOS DE IDENTIFICAÇÃO (um por modelo)
+// ============================================
+// O campo do modelo selecionado aparece — e passa a ser obrigatório —
+// somente enquanto o respectivo modelo estiver ativo; os demais ficam
+// ocultos. Ao ocultá-los, o que foi digitado é preservado (se o usuário
+// voltar ao modelo, o valor continua lá); fora do modelo correspondente
+// o campo não é exigido na validação.
+function definirIdentificacao(chave) {
+  Object.entries(IDENTIFICACAO_POR_MODELO).forEach(([modeloChave, { grupo, campo }]) => {
+    const ativo = modeloChave === chave;
+    document.getElementById(grupo).style.display = ativo ? '' : 'none';
+    document.getElementById(campo).required = ativo;
+  });
+}
+
+function ocultarIdentificadores() {
+  Object.values(IDENTIFICACAO_POR_MODELO).forEach(({ grupo, campo }) => {
+    document.getElementById(grupo).style.display = 'none';
+    document.getElementById(campo).required = false;
+  });
+}
+
+// ============================================
+// MOTIVO DO ATENDIMENTO (conforme o item)
+// ============================================
+// Gerado dinamicamente a partir do "Item a ser enviado"; não é fixo
+// nem editável — trocar o item atualiza o motivo e a prévia na hora.
+function atualizarMotivoAtendimento() {
+  const item = document.getElementById('itemEnvio').value;
+  document.getElementById('motivoAtendimento').value = MOTIVOS_POR_ITEM[item] || '';
+}
+
+// ============================================
+// PRÉVIA DA FRASEOLOGIA (atualização automática)
+// ============================================
+// Monta a fraseologia com o estado atual dos campos; o que ainda não
+// foi preenchido aparece como espaços reservados (________). O número
+// da SCTASK (e os demais identificadores) aparece somente dentro do
+// motivo da pendência — nunca em linha própria.
+function montarFraseologia() {
+  const fornecedor = document.getElementById('fornecedor').value.trim() || '________';
+  const motivo = document.getElementById('motivoAtendimento').value.trim() || '________';
+  const pendencia = document.getElementById('pendenciaFornecedor').value.trim() || '________';
+  const data = document.getElementById('dataRetorno').value;
+  const hora = document.getElementById('horaRetorno').value || '________';
+
+  let dataFormatada = '____/____/____';
+  if (data) {
+    const [ano, mes, dia] = data.split('-');
+    dataFormatada = `${dia}/${mes}/${ano}`;
+  }
+
+  return 'Motivo do atendimento: ' + motivo + '\n' +
+    `Aguardando o(a): ${fornecedor}\n` +
+    `Motivo da pendência: ${pendencia}\n` +
+    `Previsão de retorno do(a) ${fornecedor} em: ${dataFormatada} às ${hora}`;
+}
+
+function atualizarPrevia() {
+  document.getElementById('Log').innerHTML = montarFraseologia().replace(/\n/g, '<br>');
+}
+
+// Nos modelos, digitar no campo de identificação renova a pendência
+// automaticamente — mas somente enquanto o texto do campo ainda for o
+// gerado pelo modelo (uma edição manual do usuário nunca é
+// sobrescrita).
+function acompanharPendenciaDoModelo(id) {
+  if (!modeloAtivo) return;
+  if (id !== IDENTIFICACAO_POR_MODELO[modeloAtivo].campo) return;
+
+  const esperada = MODELOS_PENDENCIA[modeloAtivo].pendencia();
+  const campoPendencia = document.getElementById('pendenciaFornecedor');
+  if (campoPendencia.value === pendenciaAutomatica || campoPendencia.value === esperada) {
+    pendenciaAutomatica = esperada;
+    campoPendencia.value = esperada;
+  }
+}
+
+// Toda alteração de campo atualiza a prévia na hora. Se o usuário editar
+// manualmente os campos preenchidos pelo modelo, o destaque do card é
+// removido (o conteúdo deixou de ser o do modelo), mas o que foi digitado
+// é preservado.
+[['fornecedor', 'input'],
+ ['pendenciaFornecedor', 'input'],
+ ['sctask', 'input'],
+ ['codigoMinuta', 'input'],
+ ['codigoRastreio', 'input'],
+ ['itemEnvio', 'change'],
+ ['dataRetorno', 'input'], ['dataRetorno', 'change'],
+ ['horaRetorno', 'input'], ['horaRetorno', 'change']].forEach(([id, evento]) => {
+  document.getElementById(id).addEventListener(evento, () => {
+    if (id === 'itemEnvio') atualizarMotivoAtendimento();
+    acompanharPendenciaDoModelo(id);
+    atualizarPrevia();
+
     if (!modeloAtivo) return;
     const modelo = MODELOS_PENDENCIA[modeloAtivo];
     const fornecedor = document.getElementById('fornecedor').value;
     const pendencia = document.getElementById('pendenciaFornecedor').value;
-    if (fornecedor !== modelo.fornecedor || pendencia !== modelo.pendencia) {
+    if (fornecedor !== modelo.fornecedor || pendencia !== modelo.pendencia()) {
       limparDestaqueModelo();
     }
   });
 });
 
-// "Limpar" (botão e Ctrl+L) também remove o destaque do modelo,
-// mantendo o comportamento original do resto.
+// ============================================
+// VALIDAÇÕES (antes de gerar/copiar)
+// ============================================
+// Além dos campos obrigatórios (required) — que ganham destaque
+// vermelho no validarCamposObrigatorios() — valida o formato da
+// SCTASK: sem espaços ou caracteres especiais, aceitando formatos
+// legítimos do ambiente (ex.: SCTASK1234567). Só checa quando há algo
+// digitado (campo vazio é tratado pela validação de obrigatórios).
+function validarFormatoSctask() {
+  const sctask = document.getElementById('sctask').value.trim();
+  if (!sctask) return true;
+  if (!/^[A-Za-z0-9._-]+$/.test(sctask)) {
+    mostrarToast('SCTASK inválida: use apenas letras e números, sem espaços ou caracteres especiais!', 'warning');
+    document.getElementById('sctask').focus();
+    return false;
+  }
+  return true;
+}
+
+// ============================================
+// "LIMPAR" (botão e Ctrl+L)
+// ============================================
+// Também remove o destaque do modelo, oculta os campos de identificação
+// e limpa o motivo do atendimento (que volta quando o item for
+// selecionado de novo); a prévia volta ao estado inicial (com espaços
+// reservados).
 const limparFormularioOriginal = window.limparFormulario;
 window.limparFormulario = function() {
   limparFormularioOriginal();
+  atualizarMotivoAtendimento();
   limparDestaqueModelo();
+  ocultarIdentificadores();
+  pendenciaAutomatica = '';
+  atualizarPrevia();
 };
 
 // ============================================
-// GERAÇÃO DO LOG (inalterada)
+// "COPIAR LOG" (adaptação: valida antes de copiar)
+// ============================================
+// Impede copiar a prévia incompleta (com espaços reservados); com tudo
+// preenchido, o botão copia exatamente o conteúdo exibido na prévia.
+const copiarLogOriginal = window.copiarLog;
+window.copiarLog = function() {
+  if (!validarCamposObrigatorios()) return;
+  if (!validarFormatoSctask()) return;
+
+  atualizarPrevia();
+  copiarLogOriginal();
+};
+
+// ============================================
+// GERAÇÃO DO LOG
 // ============================================
 window.gerarLog = function() {
   if (!validarCamposObrigatorios()) return;
+  if (!validarFormatoSctask()) return;
 
-  const fornecedor = document.getElementById('fornecedor').value.trim();
-  const motivo = document.getElementById('motivoAtendimento').value.trim();
-  const pendencia = document.getElementById('pendenciaFornecedor').value.trim();
-  const data = document.getElementById('dataRetorno').value;
-  const hora = document.getElementById('horaRetorno').value;
-
-  if (!fornecedor && !motivo && !pendencia && !data) {
-    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
-    return;
-  }
-
-  let logTexto = '';
-  if (motivo) logTexto += `Motivo do atendimento: ${motivo}\n`;
-  if (fornecedor) logTexto += `Aguardando o(a): ${fornecedor}\n`;
-  if (pendencia) logTexto += `Motivo da pendência: ${pendencia}\n`;
-  
-  if (data) {
-    const [ano, mes, dia] = data.split('-');
-    const dataFormatada = `${dia}/${mes}/${ano}`;
-    const nomeFornecedor = fornecedor || 'fornecedor';
-    logTexto += `Previsão de retorno do(a) ${nomeFornecedor} em: ${dataFormatada} às ${hora || '--:--'}`;
-  } else {
-    logTexto = logTexto.trim();
-  }
-
-  document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
-  mostrarToast('✅ Log gerado!', 'success');
+  atualizarPrevia();
+  mostrarToast('Log gerado!', 'success');
 };
+
+// ============================================
+// ESTADO INICIAL
+// ============================================
+// Item ainda não selecionado (motivo em branco) + prévia com os
+// espaços reservados.
+atualizarMotivoAtendimento();
+atualizarPrevia();
 </script>
 
 </body>
