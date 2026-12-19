@@ -674,3 +674,139 @@ html.dark-mode .modelo-card.ativo {
 html.dark-mode .modelo-card.ativo .modelo-titulo {
   color: var(--primary-light);
 }
+
+/* ============================================
+   CONFIRMAÇÃO OBRIGATÓRIA DE DATA (compartilhado)
+   Usada pelas páginas: tentativa de contato,
+   agendamento, pendente usuário e pendente fornecedor.
+   ============================================ */
+
+.confirmacao-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 17, 32, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1100;
+}
+
+.confirmacao-overlay[hidden] {
+  display: none;
+}
+
+.confirmacao-box {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  max-width: 460px;
+  padding: 1.5rem;
+}
+
+.confirmacao-box h3 {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+  color: var(--primary);
+}
+
+/* Bloco de destaque da data e do dia da semana */
+.confirmacao-destaque {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  background: var(--bg-page);
+  border-radius: var(--radius-md);
+  padding: 0.875rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.confirmacao-destaque p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.confirmacao-destaque p + p {
+  margin-top: 0.25rem;
+}
+
+.confirmacao-destaque strong {
+  font-size: 1.05rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.confirmacao-orientacao {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.confirmacao-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  margin-bottom: 1.25rem;
+}
+
+.confirmacao-check input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.confirmacao-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.confirmacao-botoes .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* No modo escuro o vermelho primário perde contraste — o título usa
+   o tom claro da paleta (mesmo padrão dos hovers em dark mode). */
+html.dark-mode .confirmacao-box h3 {
+  color: var(--primary-light);
+}
+
+html.dark-mode .confirmacao-overlay {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 640px) {
+  .confirmacao-box {
+    padding: 1.25rem;
+  }
+
+  .confirmacao-botoes .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .confirmacao-destaque p {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .confirmacao-destaque strong {
+    font-size: 1.15rem;
+  }
+}

@@ -119,6 +119,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
+<script src="../js/confirmacao-data.js"></script>
 
 <script>
 window.gerarLog = function() {
@@ -137,23 +138,34 @@ window.gerarLog = function() {
     return;
   }
 
-  const [ano, mes, dia] = data.split('-');
-  const dataFormatada = `${dia}/${mes}/${ano}`;
+  confirmarDataAntesDe(() => {
+    const [ano, mes, dia] = data.split('-');
+    const dataFormatada = `${dia}/${mes}/${ano}`;
 
-  let logTexto = `Prezado usuário, ${periodo}\n` +
-    `${tentativa}\n\n` +
-    `Data: ${dataFormatada}\n` +
-    `Horário: ${hora}\n` +
-    `(X) Telefone - Feita a tentativa de contato via telefone, sem sucesso.\n`;
+    let logTexto = `Prezado usuário, ${periodo}\n` +
+      `${tentativa}\n\n` +
+      `Data: ${dataFormatada}\n` +
+      `Horário: ${hora}\n` +
+      `(X) Telefone - Feita a tentativa de contato via telefone, sem sucesso.\n`;
 
-  if (obsTelefone) logTexto += `Obs: ${obsTelefone}\n`;
-  logTexto += `(X) Microsoft Teams - Aguardado o tempo de 05 minutos e não houve retorno.\n` +
-    `Obs: Status no Teams como ${status}\n`;
-  if (motivoTeams) logTexto += `Motivo do Contato: ${motivoTeams}`;
+    if (obsTelefone) logTexto += `Obs: ${obsTelefone}\n`;
+    logTexto += `(X) Microsoft Teams - Aguardado o tempo de 05 minutos e não houve retorno.\n` +
+      `Obs: Status no Teams como ${status}\n`;
+    if (motivoTeams) logTexto += `Motivo do Contato: ${motivoTeams}`;
 
-  document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
-  mostrarToast('✅ Log gerado!', 'success');
+    document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
+    mostrarToast('✅ Log gerado!', 'success');
+  });
 };
+
+// Confirmação obrigatória da data do contato antes de gerar/copiar.
+// A data registra quando a tentativa ACONTECEU: datas passadas são
+// permitidas (registro histórico).
+configurarConfirmacaoData({
+  campo: 'dataContato',
+  restringirPassado: false,
+  limparLogAoInvalidar: true
+});
 </script>
 
 </body>

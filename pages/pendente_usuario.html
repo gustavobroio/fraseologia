@@ -86,6 +86,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
+<script src="../js/confirmacao-data.js"></script>
 
 <script>
 window.gerarLog = function() {
@@ -101,21 +102,32 @@ window.gerarLog = function() {
     return;
   }
 
-  let logTexto = '';
-  if (acoes) logTexto += `Foram realizadas as ações: ${acoes}\n`;
-  if (info) logTexto += `Motivo da pendência: ${info}\n`;
-  
-  if (data) {
-    const [ano, mes, dia] = data.split('-');
-    const dataFormatada = `${dia}/${mes}/${ano}`;
-    logTexto += `Nova tentativa de contato em: ${dataFormatada} às ${hora || '--:--'}`;
-  } else {
-    logTexto = logTexto.trim();
-  }
+  confirmarDataAntesDe(() => {
+    let logTexto = '';
+    if (acoes) logTexto += `Foram realizadas as ações: ${acoes}\n`;
+    if (info) logTexto += `Motivo da pendência: ${info}\n`;
 
-  document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
-  mostrarToast('✅ Log gerado!', 'success');
+    if (data) {
+      const [ano, mes, dia] = data.split('-');
+      const dataFormatada = `${dia}/${mes}/${ano}`;
+      logTexto += `Nova tentativa de contato em: ${dataFormatada} às ${hora || '--:--'}`;
+    } else {
+      logTexto = logTexto.trim();
+    }
+
+    document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
+    mostrarToast('✅ Log gerado!', 'success');
+  });
 };
+
+// Confirmação obrigatória da data da próxima tentativa antes de
+// gerar/copiar. A data é opcional: sem data preenchida o log gera
+// normalmente (não há nada a conferir); com data, é sempre futura.
+configurarConfirmacaoData({
+  campo: 'dataProxima',
+  restringirPassado: true,
+  limparLogAoInvalidar: true
+});
 </script>
 
 </body>

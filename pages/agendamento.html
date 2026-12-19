@@ -74,6 +74,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
+<script src="../js/confirmacao-data.js"></script>
 
 <script>
 window.gerarLog = function () {
@@ -82,14 +83,24 @@ window.gerarLog = function () {
   const dataInput = document.getElementById('dataAgendamento').value;
   const hora = document.getElementById('horaAgendamento').value;
 
-  const [ano, mes, dia] = dataInput.split('-');
-  const dataFormatada = `${dia}/${mes}/${ano}`;
+  confirmarDataAntesDe(() => {
+    const [ano, mes, dia] = dataInput.split('-');
+    const dataFormatada = `${dia}/${mes}/${ano}`;
 
-  const logTexto = `Atendimento agendado, conforme solicitado pelo colaborador para: ${dataFormatada} às ${hora}.`;
+    const logTexto = `Atendimento agendado, conforme solicitado pelo colaborador para: ${dataFormatada} às ${hora}.`;
 
-  document.getElementById('Log').innerHTML = logTexto;
-  mostrarToast('✅ Log gerado!', 'success');
+    document.getElementById('Log').innerHTML = logTexto;
+    mostrarToast('✅ Log gerado!', 'success');
+  });
 };
+
+// Confirmação obrigatória da data do agendamento antes de gerar/copiar.
+// Agendamento é sempre futuro: datas anteriores a hoje são bloqueadas.
+configurarConfirmacaoData({
+  campo: 'dataAgendamento',
+  restringirPassado: true,
+  limparLogAoInvalidar: true
+});
 </script>
 
 </body>

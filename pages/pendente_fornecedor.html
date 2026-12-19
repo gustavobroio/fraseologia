@@ -147,6 +147,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
+<script src="../js/confirmacao-data.js"></script>
 
 <script>
 // ============================================
@@ -405,6 +406,8 @@ window.limparFormulario = function() {
 // ============================================
 // Impede copiar a prévia incompleta (com espaços reservados); com tudo
 // preenchido, o botão copia exatamente o conteúdo exibido na prévia.
+// A confirmação da data é exigida pelo confirmacao-data.js, que
+// embrulha este copiarLog antes de liberar a cópia.
 const copiarLogOriginal = window.copiarLog;
 window.copiarLog = function() {
   if (!validarCamposObrigatorios()) return;
@@ -421,9 +424,23 @@ window.gerarLog = function() {
   if (!validarCamposObrigatorios()) return;
   if (!validarFormatoSctask()) return;
 
-  atualizarPrevia();
-  mostrarToast('Log gerado!', 'success');
+  confirmarDataAntesDe(() => {
+    atualizarPrevia();
+    mostrarToast('Log gerado!', 'success');
+  });
 };
+
+// ============================================
+// CONFIRMAÇÃO OBRIGATÓRIA DA DATA DE RETORNO
+// ============================================
+// A previsão de retorno é sempre futura: datas anteriores a hoje
+// são bloqueadas. Como a prévia já se atualiza sozinha quando a data
+// muda, o log não precisa ser limpo ao invalidar a confirmação.
+configurarConfirmacaoData({
+  campo: 'dataRetorno',
+  restringirPassado: true,
+  limparLogAoInvalidar: false
+});
 
 // ============================================
 // ESTADO INICIAL
