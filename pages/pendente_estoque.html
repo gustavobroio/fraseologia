@@ -30,11 +30,11 @@
 
     <div class="form-grid">
       <div class="form-group">
-        <label>🔢 Número da REQ / RITM</label>
+        <label>Número da REQ / RITM</label>
         <input type="text" id="chamadoText" placeholder="Ex: REQ123456">
       </div>
       <div class="form-group">
-        <label>📝 Motivo da Pendência</label>
+        <label>Motivo da Pendência</label>
         <textarea id="pendenteText" rows="4" placeholder="Descreva o motivo da pendência..."></textarea>
       </div>
     </div>
@@ -48,7 +48,7 @@
 
   <!-- LOG -->
   <div class="card">
-    <h3>📝 Log gerado (copie e cole no chamado)</h3>
+    <h3>Prévia da fraseologia (copie e cole no chamado)</h3>
     <div class="log-preview" id="Log">
       Clique em "Gerar Log" para começar
     </div>
@@ -59,35 +59,39 @@
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
 
 <script>
-window.gerarLog = function() {
-  if (!validarCamposObrigatorios()) return;
-
+// Monta a fraseologia com o estado atual dos campos: só as linhas
+// preenchidas entram (nenhum campo é obrigatório isoladamente).
+function montarFraseologia() {
   const motivo = document.getElementById('pendenteText').value.trim();
   const req = document.getElementById('chamadoText').value.trim();
 
-  if (!motivo && !req) {
-    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
-    return;
-  }
+  if (!motivo && !req) return null;
 
   let logTexto = '';
   if (motivo) logTexto += `Motivo da pendência: ${motivo}\n`;
   if (req) logTexto += `Requisição aberta para Asset: ${req}`;
 
-  document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
+  return logTexto;
+}
+
+window.gerarLog = function() {
+  const logTexto = montarFraseologia();
+
+  if (!logTexto) {
+    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
+    return;
+  }
+
+  renderizarPrevia(logTexto);
   mostrarToast('✅ Log gerado!', 'success');
 };
+
+// Prévia ao vivo: o log se atualiza conforme os campos mudam.
+configurarPreviaAoVivo(montarFraseologia);
 </script>
 
 </body>

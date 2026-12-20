@@ -34,11 +34,11 @@
         <textarea id="solucaoAplicada" rows="4" placeholder="Descreva a solução aplicada..."></textarea>
       </div>
       <div class="form-group">
-        <label>📚 Números das KB´s utilizadas</label>
+        <label>Números das KB´s utilizadas</label>
         <textarea id="kbs" rows="4" placeholder="Ex: KB123456, KB789012..."></textarea>
       </div>
       <div class="form-group">
-        <label>✅ Solução validada pelo usuário?</label>
+        <label>Solução validada pelo usuário?</label>
         <select id="validada">
           <option value="" disabled selected>Selecione...</option>
           <option value="Sim">Sim</option>
@@ -56,7 +56,7 @@
 
   <!-- LOG -->
   <div class="card">
-    <h3>📝 Log gerado (copie e cole no chamado)</h3>
+    <h3>Prévia da fraseologia (copie e cole no chamado)</h3>
     <div class="log-preview" id="Log">
       Clique em "Gerar Log" para começar
     </div>
@@ -67,39 +67,41 @@
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
 
 <script>
-window.gerarLog = function() {
-  if (!validarCamposObrigatorios()) return;
-
+// Monta a fraseologia com o estado atual dos campos: só as linhas
+// preenchidas entram (nenhum campo é obrigatório isoladamente).
+function montarFraseologia() {
   const solucao = document.getElementById('solucaoAplicada').value.trim();
   const kbs = document.getElementById('kbs').value.trim();
   const validada = document.getElementById('validada').value.trim();
 
-  if (!solucao && !kbs && !validada) {
-    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
-    return;
-  }
+  if (!solucao && !kbs && !validada) return null;
 
   let logTexto = '';
   if (solucao) logTexto += `Solução Aplicada: ${solucao}\n\n`;
   if (kbs) logTexto += `Quais os números das KB´s utilizadas na solução? ${kbs}\n\n`;
   if (validada) logTexto += `A solução aplicada foi validada pelo usuário? ${validada}`;
 
-  logTexto = logTexto.trim();
+  return logTexto.trim();
+}
 
-  document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
+window.gerarLog = function() {
+  const logTexto = montarFraseologia();
+
+  if (!logTexto) {
+    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
+    return;
+  }
+
+  renderizarPrevia(logTexto);
   mostrarToast('✅ Log gerado!', 'success');
 };
+
+// Prévia ao vivo: o log se atualiza conforme os campos mudam.
+configurarPreviaAoVivo(montarFraseologia);
 </script>
 
 </body>

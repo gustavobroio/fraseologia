@@ -2,6 +2,36 @@
 
 ---
 
+## 🆕 v2.3 — Melhorias de usabilidade (Dezembro/2026)
+
+1. **Busca na home** — novo campo "🔎 Digite para filtrar os templates" acima do
+   grid: filtra os cards enquanto digita (título, descrição e palavras-chave).
+   Seções sem resultados desaparecem e um aviso aparece quando nada é encontrado.
+2. **Prévia em tempo real em todas as páginas** — o padrão que o Pendente
+   Fornecedor já usava virou regra geral: o log se atualiza sozinho enquanto os
+   campos são preenchidos. O que aparece na prévia é exatamente o que será
+   copiado; o botão "Gerar Log" continua validando e confirmando a data.
+   Prévias incompletas (com espaços reservados `________`) não podem ser
+   copiadas — o Ctrl+C e o "Copiar Log" avisam para completar os campos.
+3. **Ordem dos cards pela jornada do chamado** — a home agora agrupa os
+   templates em duas seções: "Fluxo do chamado" (Início → Tentativa →
+   Agendamento → Pendências → Deploy/Substituição → Encerramento/Cancelamento)
+   e "Utilidades" (Solicitações, Endereço/CNPJ, Gerador de Senha).
+4. **Ícones e acentos nos cards** — cada card ganhou um ícone e uma borda
+   lateral com cor por categoria (azul = fluxo do chamado, vermelho =
+   utilidades), seguindo a paleta do projeto em claro e escuro.
+5. **Dark mode com fonte única** — o botão flutuante de dark mode passou a ser
+   injetado pelo `components.js` em todas as páginas (antes era copiado no HTML
+   de cada uma, com risco de divergência). Nada muda visualmente.
+6. **Novo helper `formatarDataBR()`** — a conversão de `yyyy-mm-dd` para
+   `dd/mm/aaaa` (sempre com data local, sem UTC) saiu do código repetido nas
+   páginas e virou função única no `main.js`, também usada pelo
+   `confirmacao-data.js`.
+7. **Limpeza do repositório** — removidos `.vscode/settings.json` e o
+   `backup-alteracoes-antes-remocao.patch` (este último já havia saído na v2.2.x).
+
+---
+
 ## 🆕 v2.2 — Ajustes solicitados pela equipe (Novembro/2026)
 
 1. **Módulo Rollout removido 100% da interface** — submenu "Rollout ▾" do menu,

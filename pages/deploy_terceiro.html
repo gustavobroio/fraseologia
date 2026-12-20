@@ -24,7 +24,7 @@
     <h1>Deploy Equipamento de Terceiro</h1>
 
     <div class="info-link">
-      📌 <strong>Formulário de deploy e configuração de equipamento de terceiro:</strong> 
+      <strong>Formulário de deploy e configuração de equipamento de terceiro:</strong> 
       <a href="https://experian.service-now.com/now/nav/ui/classic/params/target/com.glideapp.servicecatalog_cat_item_view.do%3Fv%3D1%26sysparm_id%3Da37f3a1cfb0a1ed02aecf4e0aeefdca9" target="_blank">Clique Aqui</a>
     </div>
 
@@ -39,31 +39,31 @@
 
     <div class="form-grid">
       <div class="form-group">
-        <label>👤 Nome do colaborador</label>
+        <label>Nome do colaborador</label>
         <input type="text" id="Colaborador" placeholder="Nome completo">
       </div>
       <div class="form-group">
-        <label>🔑 Login</label>
+        <label>Login</label>
         <input type="text" id="Login" placeholder="Login de rede">
       </div>
       <div class="form-group">
-        <label>📧 E-Mail</label>
+        <label>E-Mail</label>
         <input type="email" id="Email" placeholder="email@empresa.com">
       </div>
       <div class="form-group">
-        <label>🖥️ Hostname</label>
+        <label>Hostname</label>
         <input type="text" id="Hostname" placeholder="Nome do computador">
       </div>
       <div class="form-group">
-        <label>🔢 S/N</label>
+        <label>S/N</label>
         <input type="text" id="SN" placeholder="Número de série">
       </div>
       <div class="form-group">
-        <label>📦 Modelo</label>
+        <label>Modelo</label>
         <input type="text" id="Modelo" placeholder="Ex: Dell Latitude 5420">
       </div>
       <div class="form-group">
-        <label>🏢 Empresa</label>
+        <label>Empresa</label>
         <input type="text" id="Empresa" placeholder="Nome da empresa">
       </div>
     </div>
@@ -77,7 +77,7 @@
 
   <!-- LOG -->
   <div class="card">
-    <h3>📝 Log gerado (copie e cole no chamado)</h3>
+    <h3>Prévia da fraseologia (copie e cole no chamado)</h3>
     <div class="log-preview" id="Log">
       Clique em "Gerar Log" para começar
     </div>
@@ -88,20 +88,13 @@
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
 
 <script>
-window.gerarLog = function() {
-  if (!validarCamposObrigatorios()) return;
-
+// Monta a fraseologia com o estado atual dos campos (campos não
+// preenchidos aparecem como "Não informado", como no log final).
+function montarFraseologia() {
   const colaborador = document.getElementById('Colaborador').value.trim();
   const login = document.getElementById('Login').value.trim();
   const email = document.getElementById('Email').value.trim();
@@ -110,12 +103,9 @@ window.gerarLog = function() {
   const modelo = document.getElementById('Modelo').value.trim();
   const empresa = document.getElementById('Empresa').value.trim();
 
-  if (!colaborador && !login && !email && !hostname && !sn && !modelo && !empresa) {
-    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
-    return;
-  }
+  if (!colaborador && !login && !email && !hostname && !sn && !modelo && !empresa) return null;
 
-  const logTexto = `Descrição: Efetuar o Deploy no Equipamento disponibilizado pela prestadora de serviço.\n\n` +
+  return `Descrição: Efetuar o Deploy no Equipamento disponibilizado pela prestadora de serviço.\n\n` +
     `Nome: ${colaborador || 'Não informado'}\n` +
     `Login: ${login || 'Não informado'}\n` +
     `E-Mail: ${email || 'Não informado'}\n` +
@@ -123,10 +113,22 @@ window.gerarLog = function() {
     `S/N: ${sn || 'Não informado'}\n` +
     `Modelo: ${modelo || 'Não informado'}\n` +
     `Empresa: ${empresa || 'Não informado'}`;
+}
 
-  document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
+window.gerarLog = function() {
+  const logTexto = montarFraseologia();
+
+  if (!logTexto) {
+    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
+    return;
+  }
+
+  renderizarPrevia(logTexto);
   mostrarToast('✅ Log gerado!', 'success');
 };
+
+// Prévia ao vivo: o log se atualiza conforme os campos mudam.
+configurarPreviaAoVivo(montarFraseologia);
 </script>
 
 </body>

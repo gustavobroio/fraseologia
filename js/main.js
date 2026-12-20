@@ -3,9 +3,84 @@
 // ============================================
 // O tema escuro em si (aplicação ANTI-FLASH no
 // carregamento) vive em js/theme.js, incluído
-// no <head> de cada página. Aqui ficam apenas as
-// interações do usuário.
+// no <head> de cada página. O botão de dark mode
+// é injetado pelo components.js (fonte única).
+// Aqui ficam as interações do usuário e os helpers
+// compartilhados (data BR, prévia ao vivo).
 // ============================================
+
+// ============================================
+// DATA FORMATADA (BR) — helper compartilhado
+// ============================================
+// Converte 'yyyy-mm-dd' (formato dos inputs date) em
+// 'dd/mm/aaaa' usando componentes LOCAIS, sem conversão
+// UTC — o mesmo padrão usado pelo confirmacao-data.js.
+function formatarDataBR(dataISO) {
+  if (!dataISO) return '';
+  const [ano, mes, dia] = dataISO.split('-');
+  if (!ano || !mes || !dia) return dataISO; // formato inesperado: devolve como veio
+  return `${dia}/${mes}/${ano}`;
+}
+
+// ============================================
+// PRÉVIA AO VIVO (helper compartilhado)
+// ============================================
+// Padroniza em todas as páginas o comportamento que o
+// Pendente Fornecedor já tinha: o log se atualiza sozinho
+// conforme os campos mudam. A página fornece a função que
+// monta a fraseologia com o estado atual dos campos (ou
+// null quando nada foi preenchido); o helper cuida dos
+// listeners e escreve o resultado no #Log.
+
+// true enquanto a prévia exibida ainda tem campos pendentes
+// (espaços reservados). copiarLog e o Ctrl+C consultam esta
+// flag para nunca copiar uma fraseologia incompleta.
+window.previaComPendentes = false;
+
+// Mensagem padrão do estado inicial do log.
+const PREVIA_ESTADO_INICIAL = 'Clique em "Gerar Log" para começar';
+
+// Escreve um texto no log (convertendo \n em <br>).
+function renderizarPrevia(texto) {
+  const log = document.getElementById('Log');
+  if (log && typeof texto === 'string') {
+    log.innerHTML = texto.replace(/\n/g, '<br>');
+  }
+}
+
+function configurarPreviaAoVivo(montarFraseologia) {
+  const log = document.getElementById('Log');
+  if (!log || typeof montarFraseologia !== 'function') return;
+
+  const estadoInicial = log.innerHTML;
+
+  const atualizar = () => {
+    const texto = montarFraseologia();
+    if (texto === null) {
+      // Nada preenchido ainda: volta ao estado inicial.
+      log.innerHTML = estadoInicial;
+      window.previaComPendentes = false;
+      return;
+    }
+    renderizarPrevia(texto);
+    // Espaços reservados na prévia (campos obrigatórios faltando)
+    // marcam a prévia como incompleta para bloquear cópia.
+    window.previaComPendentes = texto.includes('________') || texto.includes('____/');
+  };
+
+  // Qualquer campo do formulário atualiza a prévia na hora.
+  document.querySelectorAll('input, textarea, select').forEach(campo => {
+    campo.addEventListener('input', atualizar);
+    campo.addEventListener('change', atualizar);
+  });
+
+  atualizar();
+}
+
+// Aviso padrão de prévia incompleta.
+function avisarPreviaIncompleta() {
+  mostrarToast('⚠️ A prévia ainda tem campos pendentes — complete os obrigatórios!', 'warning');
+}
 
 // Alterna Dark Mode
 // A classe fica no <html> (mesmo lugar onde o
@@ -91,6 +166,12 @@ async function copiarLog() {
     return;
   }
 
+  // Prévia com campos pendentes não pode ser copiada.
+  if (window.previaComPendentes) {
+    avisarPreviaIncompleta();
+    return;
+  }
+
   const ok = await copiarTexto(texto);
   mostrarToast(ok ? '📋 Log copiado!' : '❌ Erro ao copiar log', ok ? 'success' : 'error');
 }
@@ -104,8 +185,14 @@ function limparFormulario() {
   const inputs = document.querySelectorAll('input:not([type="button"]):not([type="submit"]):not([type="range"]), textarea, select');
 
   inputs.forEach(input => {
-    if (input.id) input.value = '';
+    // O filtro de busca da home não é um campo de formulário de
+    // fraseologia: Ctrl+L não precisa zerá-lo.
+    if (input.id && input.id !== 'filtroTemplates') input.value = '';
   });
+
+  // A limpeza programática não dispara 'input': avisar manualmente para
+  // a prévia ao vivo voltar ao estado inicial junto com os campos.
+  inputs.forEach(input => input.dispatchEvent(new Event('input', { bubbles: true })));
 
   // Nem toda página tem bloco de log (ex.: home e gerador de senha),
   // por isso o guard para não quebrar o atalho Ctrl+L nelas.
@@ -191,6 +278,12 @@ function configurarCopiarComCtrlC() {
     if (log) {
       const texto = log.innerText || '';
       if (texto.trim() && !texto.includes('Clique em')) {
+        if (window.previaComPendentes) {
+          // Prévia com campos pendentes não pode ser copiada.
+          e.preventDefault();
+          avisarPreviaIncompleta();
+          return;
+        }
         e.preventDefault();
         copiarTexto(texto).then(ok => {
           mostrarToast(ok ? '📋 Log copiado com Ctrl+C!' : '❌ Erro ao copiar log',

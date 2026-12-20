@@ -34,98 +34,152 @@
     </div>
   </div>
 
-  <!-- GRID DE TEMPLATES -->
-  <div class="home-grid">
-
-    <a class="template-card" href="pages/inicio_atendimento.html">
-      <span class="card-titulo">Início de Atendimento</span>
-      <span class="card-descricao">Reconhecimento e abertura do atendimento do chamado.</span>
-    </a>
-
-    <a class="template-card" href="pages/tentativa_contato.html">
-      <span class="card-titulo">Tentativa de Contato</span>
-      <span class="card-descricao">Registro de tentativas de contato com o usuário.</span>
-    </a>
-
-    <a class="template-card" href="pages/agendamento.html">
-      <span class="card-titulo">Agendamento</span>
-      <span class="card-descricao">Data e hora confirmadas para o atendimento.</span>
-    </a>
-
-    <a class="template-card" href="pages/pendente_usuario.html">
-      <span class="card-titulo">Pendente Usuário</span>
-      <span class="card-descricao">Chamado aguardando retorno do usuário.</span>
-    </a>
-
-    <a class="template-card" href="pages/pendente_fornecedor.html">
-      <span class="card-titulo">Pendente Fornecedor</span>
-      <span class="card-descricao">Aguardando fornecedor ou entrega de equipamento.</span>
-    </a>
-
-    <a class="template-card" href="pages/pendente_estoque.html">
-      <span class="card-titulo">Pendente Estoque</span>
-      <span class="card-descricao">Aguardando disponibilidade de item em estoque.</span>
-    </a>
-
-    <a class="template-card" href="pages/deploy_terceiro.html">
-      <span class="card-titulo">Deploy Terceiro</span>
-      <span class="card-descricao">Equipamento de terceiro — deploy e orientações.</span>
-    </a>
-
-    <a class="template-card" href="pages/substituicao.html">
-      <span class="card-titulo">Substituição</span>
-      <span class="card-descricao">Substituição de computador ou periféricos.</span>
-    </a>
-
-    <a class="template-card" href="pages/solicitacao_computador.html">
-      <span class="card-titulo">Solicitação de Computador</span>
-      <span class="card-descricao">Log de solicitação de computador / notebook.</span>
-    </a>
-
-    <a class="template-card" href="pages/solicitacao_periferico.html">
-      <span class="card-titulo">Solicitação de Periféricos</span>
-      <span class="card-descricao">Log de solicitação de periféricos.</span>
-    </a>
-
-    
-
-    <a class="template-card" href="pages/encerramento.html">
-      <span class="card-titulo">Encerramento</span>
-      <span class="card-descricao">Fechamento do chamado com status Resolved.</span>
-    </a>
-
-    <a class="template-card" href="pages/cancelamento.html">
-      <span class="card-titulo">Cancelamento</span>
-      <span class="card-descricao">Abertura indevida ou duplicidade, com evidência.</span>
-    </a>
-
-    <a class="template-card" href="pages/endereco.html">
-      <span class="card-titulo">Endereço e CNPJ</span>
-      <span class="card-descricao">Endereço completo e CNPJ por localidade.</span>
-    </a>
-
-    <!-- GERADOR DE SENHA -->
-    <a class="template-card" href="pages/gerador_de_senha.html">
-      <span class="card-titulo">Gerador de Senha</span>
-      <span class="card-descricao">Reset de senha com usuário e técnico responsável.</span>
-    </a>
-
+  <!-- BUSCA: filtra os cards enquanto digita (título, descrição e tags) -->
+  <div class="home-busca">
+    <input type="search" id="filtroTemplates"
+           placeholder="Digite para filtrar os templates..."
+           aria-label="Filtrar templates" autocomplete="off">
   </div>
+
+  <!-- GRID DE TEMPLATES — ordenado pela jornada do chamado:
+       Início → Contato → Agendamento → Pendências → Execução → Encerramento -->
+  <section class="home-secao">
+    <h2 class="home-secao-titulo">Fluxo do chamado</h2>
+    <div class="home-grid">
+
+      <a class="template-card card-fluxo" href="pages/inicio_atendimento.html" data-tags="inicio abertura atendimento chamado teams telefone presencial">
+        <span class="card-titulo">Início de Atendimento</span>
+        <span class="card-descricao">Reconhecimento e abertura do atendimento do chamado.</span>
+      </a>
+
+      <a class="template-card card-fluxo" href="pages/tentativa_contato.html" data-tags="tentativa contato usuario telefone teams ligacao">
+        <span class="card-titulo">Tentativa de Contato</span>
+        <span class="card-descricao">Registro de tentativas de contato com o usuário.</span>
+      </a>
+
+      <a class="template-card card-fluxo" href="pages/agendamento.html" data-tags="agendamento data hora atendimento marcado">
+        <span class="card-titulo">Agendamento</span>
+        <span class="card-descricao">Data e hora confirmadas para o atendimento.</span>
+      </a>
+
+      <a class="template-card card-fluxo" href="pages/pendente_usuario.html" data-tags="pendente usuario aguardando retorno nova tentativa">
+        <span class="card-titulo">Pendente Usuário</span>
+        <span class="card-descricao">Chamado aguardando retorno do usuário.</span>
+      </a>
+
+      <a class="template-card card-fluxo" href="pages/pendente_fornecedor.html" data-tags="pendente fornecedor expedicao transportadora correios entrega rastreio sctask minuta">
+        <span class="card-titulo">Pendente Fornecedor</span>
+        <span class="card-descricao">Aguardando fornecedor ou entrega de equipamento.</span>
+      </a>
+
+      <a class="template-card card-fluxo" href="pages/pendente_estoque.html" data-tags="pendente estoque item requisicao req ritm asset">
+        <span class="card-titulo">Pendente Estoque</span>
+        <span class="card-descricao">Aguardando disponibilidade de item em estoque.</span>
+      </a>
+
+      <a class="template-card card-fluxo" href="pages/deploy_terceiro.html" data-tags="deploy terceiro configuracao equipamento perfil">
+        <span class="card-titulo">Deploy Terceiro</span>
+        <span class="card-descricao">Equipamento de terceiro — deploy e orientações.</span>
+      </a>
+
+      <a class="template-card card-fluxo" href="pages/substituicao.html" data-tags="substituicao troca computador periferico equipamento">
+        <span class="card-titulo">Substituição</span>
+        <span class="card-descricao">Substituição de computador ou periféricos.</span>
+      </a>
+
+      <a class="template-card card-fluxo" href="pages/encerramento.html" data-tags="encerramento fechamento resolved solucao kb validada">
+        <span class="card-titulo">Encerramento</span>
+        <span class="card-descricao">Fechamento do chamado com status Resolved.</span>
+      </a>
+
+      <a class="template-card card-fluxo" href="pages/cancelamento.html" data-tags="cancelamento indevido duplicidade evidencia chamado correto">
+        <span class="card-titulo">Cancelamento</span>
+        <span class="card-descricao">Abertura indevida ou duplicidade, com evidência.</span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- TEMPLATES DE APOIO (fora da jornada linear do chamado) -->
+  <section class="home-secao">
+    <h2 class="home-secao-titulo">Utilidades</h2>
+    <div class="home-grid">
+
+      <a class="template-card card-utilidade" href="pages/solicitacao_computador.html" data-tags="solicitacao computador notebook desktop macbook requisicao">
+        <span class="card-titulo">Solicitação de Computador</span>
+        <span class="card-descricao">Log de solicitação de computador / notebook.</span>
+      </a>
+
+      <a class="template-card card-utilidade" href="pages/solicitacao_periferico.html" data-tags="solicitacao periferico mouse teclado monitor headset">
+        <span class="card-titulo">Solicitação de Periféricos</span>
+        <span class="card-descricao">Log de solicitação de periféricos.</span>
+      </a>
+
+      <a class="template-card card-utilidade" href="pages/endereco.html" data-tags="endereco cnpj localidade sao carlos sao paulo blumenau brasilia recife salaryfits">
+        <span class="card-titulo">Endereço e CNPJ</span>
+        <span class="card-descricao">Endereço completo e CNPJ por localidade.</span>
+      </a>
+
+      <!-- GERADOR DE SENHA -->
+      <a class="template-card card-utilidade" href="pages/gerador_de_senha.html" data-tags="gerador senha reset usuario lanid smp tecnico">
+        <span class="card-titulo">Gerador de Senha</span>
+        <span class="card-descricao">Reset de senha com usuário e técnico responsável.</span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- Aviso quando o filtro não encontra nada -->
+  <p class="home-sem-resultados" id="semResultados" hidden>
+    Nenhum template encontrado para "<span id="termoBusca"></span>".
+  </p>
 
   <!-- FOOTER carregado dinamicamente -->
   <div id="footer-placeholder"></div>
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="js/main.js"></script>
 <script src="js/components.js"></script>
+
+<script>
+// ============================================
+// FILTRO DE BUSCA DA HOME
+// ============================================
+// Filtra os cards enquanto digita, comparando o termo com o texto do
+// card (título + descrição) e com as tags extras (data-tags). Títulos
+// de seção sem nenhum card visível também desaparecem.
+(function () {
+  const filtro = document.getElementById('filtroTemplates');
+  if (!filtro) return;
+
+  const semResultados = document.getElementById('semResultados');
+  const termoBusca = document.getElementById('termoBusca');
+  const secoes = document.querySelectorAll('.home-secao');
+
+  filtro.addEventListener('input', () => {
+    const termo = filtro.value.trim().toLowerCase();
+    let totalVisiveis = 0;
+
+    document.querySelectorAll('.template-card').forEach(card => {
+      const alvo = ((card.textContent || '') + ' ' + (card.dataset.tags || '')).toLowerCase();
+      const visivel = !termo || alvo.includes(termo);
+      card.hidden = !visivel;
+      if (visivel) totalVisiveis++;
+    });
+
+    secoes.forEach(secao => {
+      const algum = secao.querySelector('.template-card:not([hidden])');
+      secao.hidden = !algum;
+    });
+
+    if (semResultados) {
+      semResultados.hidden = totalVisiveis > 0;
+      if (termoBusca) termoBusca.textContent = filtro.value.trim();
+    }
+  });
+})();
+</script>
 
 </body>
 </html>

@@ -60,7 +60,7 @@
 
   <!-- LOG -->
   <div class="card">
-    <h3>Log gerado (copie e cole no chamado)</h3>
+    <h3>Prévia da fraseologia (copie e cole no chamado)</h3>
     <div class="log-preview" id="Log">
       Clique em "Gerar Log" para começar
     </div>
@@ -71,33 +71,37 @@
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
 
 <script>
-window.gerarLog = function() {
+// Monta a fraseologia com o estado atual dos campos (observação entra
+// quando preenchida, igual ao log final).
+function montarFraseologia() {
   const metodo = document.getElementById('metodoContato').value;
   const obs = document.getElementById('observacao').value.trim();
 
-  if (!metodo) {
-    mostrarToast('Por favor, selecione o método de contato!', 'warning');
-    return;
-  }
+  if (!metodo) return null;
 
   let logTexto = `Iniciando atendimento nesse momento via ${metodo}`;
   if (obs) {
     logTexto += "\n" + obs;
   }
-  document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
+  return logTexto;
+}
+
+window.gerarLog = function() {
+  if (!montarFraseologia()) {
+    mostrarToast('Por favor, selecione o método de contato!', 'warning');
+    return;
+  }
+
+  renderizarPrevia(montarFraseologia());
   mostrarToast('Log gerado!', 'success');
 };
+
+// Prévia ao vivo: o log se atualiza conforme os campos mudam.
+configurarPreviaAoVivo(montarFraseologia);
 </script>
 
 </body>

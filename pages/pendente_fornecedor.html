@@ -138,13 +138,6 @@
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
 <script src="../js/confirmacao-data.js"></script>
@@ -306,11 +299,7 @@ function montarFraseologia() {
   const data = document.getElementById('dataRetorno').value;
   const hora = document.getElementById('horaRetorno').value || '________';
 
-  let dataFormatada = '____/____/____';
-  if (data) {
-    const [ano, mes, dia] = data.split('-');
-    dataFormatada = `${dia}/${mes}/${ano}`;
-  }
+  const dataFormatada = data ? formatarDataBR(data) : '____/____/____';
 
   return 'Motivo do atendimento: ' + motivo + '\n' +
     `Aguardando o(a): ${fornecedor}\n` +
@@ -320,6 +309,12 @@ function montarFraseologia() {
 
 function atualizarPrevia() {
   document.getElementById('Log').innerHTML = montarFraseologia().replace(/\n/g, '<br>');
+
+  // A prévia só pode ser copiada com os campos obrigatórios completos.
+  // copiarLog e o Ctrl+C consultam esta flag (os botões continuam
+  // passando pelo validarCamposObrigatorios antes de copiar).
+  window.previaComPendentes = ['fornecedor', 'itemEnvio', 'pendenciaFornecedor', 'dataRetorno', 'horaRetorno']
+    .some(id => !(document.getElementById(id)?.value || '').trim());
 }
 
 // Nos modelos, digitar no campo de identificação renova a pendência

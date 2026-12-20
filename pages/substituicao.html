@@ -38,43 +38,43 @@
 
     <div class="form-grid">
       <div class="form-group">
-        <label>🔢 Número do chamado</label>
+        <label>Número do chamado</label>
         <input type="text" id="chamado" placeholder="Ex: INC123456">
       </div>
       <div class="form-group">
-        <label>👤 Nome do colaborador</label>
+        <label>Nome do colaborador</label>
         <input type="text" id="colaborador" placeholder="Nome completo">
       </div>
       <div class="form-group">
-        <label>🔑 Login</label>
+        <label>Login</label>
         <input type="text" id="login" placeholder="Login de rede">
       </div>
       <div class="form-group">
-        <label>📧 E-Mail</label>
+        <label>E-Mail</label>
         <input type="email" id="email" placeholder="email@empresa.com">
       </div>
       <div class="form-group">
-        <label>📍 Localidade padrão</label>
+        <label>Localidade padrão</label>
         <input type="text" id="localidade" placeholder="Andar, sala, etc.">
       </div>
       <div class="form-group">
-        <label>🏢 BU</label>
+        <label>BU</label>
         <input type="text" id="bu" placeholder="Unidade de negócio">
       </div>
       <div class="form-group">
-        <label>💰 Centro de custo</label>
+        <label>Centro de custo</label>
         <input type="text" id="centroCusto" placeholder="Centro de custo">
       </div>
       <div class="form-group">
-        <label>🖥️ Dados do equipamento/periférico</label>
+        <label>Dados do equipamento/periférico</label>
         <input type="text" id="dadosEquipamento" placeholder="Ex: Dell Optiplex 3080, Mouse, Teclado...">
       </div>
       <div class="form-group full-width">
-        <label>📝 Descrição da solicitação/detalhamento</label>
+        <label>Descrição da solicitação/detalhamento</label>
         <textarea id="descricao" rows="3" placeholder="Descreva a solicitação em detalhes..."></textarea>
       </div>
       <div class="form-group full-width">
-        <label>🔧 Análise técnica</label>
+        <label>Análise técnica</label>
         <textarea id="analise" rows="3" placeholder="Análise técnica realizada..."></textarea>
       </div>
     </div>
@@ -88,7 +88,7 @@
 
   <!-- LOG -->
   <div class="card">
-    <h3>📝 Log gerado (copie e cole no chamado)</h3>
+    <h3>Prévia da fraseologia (copie e cole no chamado)</h3>
     <div class="log-preview" id="Log">
       Clique em "Gerar Log" para começar
     </div>
@@ -99,20 +99,13 @@
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
 
 <script>
-window.gerarLog = function() {
-  if (!validarCamposObrigatorios()) return;
-
+// Monta a fraseologia com o estado atual dos campos: só as linhas
+// preenchidas entram (nenhum campo é obrigatório isoladamente).
+function montarFraseologia() {
   const chamado = document.getElementById('chamado').value.trim();
   const colaborador = document.getElementById('colaborador').value.trim();
   const login = document.getElementById('login').value.trim();
@@ -124,10 +117,7 @@ window.gerarLog = function() {
   const descricao = document.getElementById('descricao').value.trim();
   const analise = document.getElementById('analise').value.trim();
 
-  if (!chamado && !colaborador && !login && !email && !localidade && !bu && !centroCusto && !dadosEquipamento && !descricao && !analise) {
-    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
-    return;
-  }
+  if (!chamado && !colaborador && !login && !email && !localidade && !bu && !centroCusto && !dadosEquipamento && !descricao && !analise) return null;
 
   let logTexto = '';
   if (chamado) logTexto += `Número do chamado: ${chamado}\n`;
@@ -141,9 +131,23 @@ window.gerarLog = function() {
   if (descricao) logTexto += `Descrição da solicitação/detalhamento: ${descricao}\n`;
   if (analise) logTexto += `Análise técnica: ${analise}`;
 
-  document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
+  return logTexto;
+}
+
+window.gerarLog = function() {
+  const logTexto = montarFraseologia();
+
+  if (!logTexto) {
+    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
+    return;
+  }
+
+  renderizarPrevia(logTexto);
   mostrarToast('✅ Log gerado!', 'success');
 };
+
+// Prévia ao vivo: o log se atualiza conforme os campos mudam.
+configurarPreviaAoVivo(montarFraseologia);
 </script>
 
 </body>

@@ -151,7 +151,38 @@ if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(balancearNavMenu);
 }
 
+// ============================================
+// BOTÃO DE DARK MODE (injetado, fonte única)
+// ============================================
+// O botão flutuante é criado aqui e não mais copiado no HTML de
+// cada página: uma única fonte de verdade, mesma aparência em
+// todas as páginas (inclusive se uma nova for criada sem o botão).
+// O comportamento (toggleDarkMode) continua no main.js e a
+// sincronização do ícone é feita pelo loadDarkModePreference().
+function injetarBotaoDarkMode() {
+  if (document.getElementById('darkModeToggle')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'darkModeToggle';
+  btn.className = 'btn-toggle-dark-fixed';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Alternar tema claro/escuro');
+  btn.textContent = '🌙 Dark Mode';
+  btn.addEventListener('click', () => {
+    if (typeof toggleDarkMode === 'function') toggleDarkMode();
+  });
+
+  document.body.appendChild(btn);
+
+  // Sincroniza o ícone com o tema já aplicado pelo theme.js.
+  if (typeof loadDarkModePreference === 'function') loadDarkModePreference();
+}
+
 async function carregarComponentes() {
+  // O botão de dark mode não depende do fetch: entra imediatamente,
+  // mesmo se o header falhar ao carregar.
+  injetarBotaoDarkMode();
+
   // O header é carregado primeiro para que o menu esteja pronto o quanto antes.
   await loadComponent('header-placeholder', FRASEOLOGIA_BASE + 'components/header.html');
   await loadComponent('footer-placeholder', FRASEOLOGIA_BASE + 'components/footer.html');

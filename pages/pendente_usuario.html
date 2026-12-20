@@ -32,11 +32,11 @@
     <!-- Campos principais usando form-grid normalmente -->
     <div class="form-grid">
       <div class="form-group">
-        <label>📝 Ações realizadas</label>
+        <label>Ações realizadas</label>
         <textarea id="acoes" rows="4" placeholder="Descreva as ações realizadas..."></textarea>
       </div>
       <div class="form-group">
-        <label>ℹ️ Informação do usuário / Motivo da pendência</label>
+        <label>Informação do usuário / Motivo da pendência</label>
         <textarea id="infoUsuario" rows="4" placeholder="Informe o motivo da pendência ou a informação do usuário..."></textarea>
       </div>
     </div>
@@ -45,13 +45,13 @@
     <div style="display: flex; gap: 1rem; margin-top: 1rem;">
       <div style="flex: 1;">
         <div class="form-group">
-          <label>📅 Data da próxima tentativa de contato</label>
+          <label>Data da próxima tentativa de contato</label>
           <input type="date" id="dataProxima" style="width: 100%;">
         </div>
       </div>
       <div style="flex: 1;">
         <div class="form-group">
-          <label>⏰ Hora da próxima tentativa de contato</label>
+          <label>Hora da próxima tentativa de contato</label>
           <input type="time" id="horaProxima" value="09:00" style="width: 100%;">
         </div>
       </div>
@@ -66,7 +66,7 @@
 
   <!-- LOG -->
   <div class="card">
-    <h3>📝 Log gerado (copie e cole no chamado)</h3>
+    <h3>Prévia da fraseologia (copie e cole no chamado)</h3>
     <div class="log-preview" id="Log">
       Clique em "Gerar Log" para começar
     </div>
@@ -77,45 +77,44 @@
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
 <script src="../js/confirmacao-data.js"></script>
 
 <script>
-window.gerarLog = function() {
-  if (!validarCamposObrigatorios()) return;
-
+// Monta a fraseologia com o estado atual dos campos: só as linhas
+// preenchidas entram (a data da próxima tentativa é opcional).
+function montarFraseologia() {
   const acoes = document.getElementById('acoes').value.trim();
   const info = document.getElementById('infoUsuario').value.trim();
   const data = document.getElementById('dataProxima').value;
   const hora = document.getElementById('horaProxima').value;
 
-  if (!acoes && !info && !data) {
+  if (!acoes && !info && !data) return null;
+
+  let logTexto = '';
+  if (acoes) logTexto += `Foram realizadas as ações: ${acoes}\n`;
+  if (info) logTexto += `Motivo da pendência: ${info}\n`;
+
+  if (data) {
+    logTexto += `Nova tentativa de contato em: ${formatarDataBR(data)} às ${hora || '--:--'}`;
+  } else {
+    logTexto = logTexto.trim();
+  }
+
+  return logTexto;
+}
+
+window.gerarLog = function() {
+  if (!validarCamposObrigatorios()) return;
+
+  if (!montarFraseologia()) {
     mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
     return;
   }
 
   confirmarDataAntesDe(() => {
-    let logTexto = '';
-    if (acoes) logTexto += `Foram realizadas as ações: ${acoes}\n`;
-    if (info) logTexto += `Motivo da pendência: ${info}\n`;
-
-    if (data) {
-      const [ano, mes, dia] = data.split('-');
-      const dataFormatada = `${dia}/${mes}/${ano}`;
-      logTexto += `Nova tentativa de contato em: ${dataFormatada} às ${hora || '--:--'}`;
-    } else {
-      logTexto = logTexto.trim();
-    }
-
-    document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
+    renderizarPrevia(montarFraseologia());
     mostrarToast('✅ Log gerado!', 'success');
   });
 };
@@ -123,11 +122,15 @@ window.gerarLog = function() {
 // Confirmação obrigatória da data da próxima tentativa antes de
 // gerar/copiar. A data é opcional: sem data preenchida o log gera
 // normalmente (não há nada a conferir); com data, é sempre futura.
+// limparLogAoInvalidar fica false: a prévia ao vivo já acompanha a data.
 configurarConfirmacaoData({
   campo: 'dataProxima',
   restringirPassado: true,
-  limparLogAoInvalidar: true
+  limparLogAoInvalidar: false
 });
+
+// Prévia ao vivo: o log se atualiza conforme os campos mudam.
+configurarPreviaAoVivo(montarFraseologia);
 </script>
 
 </body>

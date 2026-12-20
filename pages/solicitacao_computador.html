@@ -24,7 +24,7 @@
     <h1>Solicitação de Computador</h1>
 
     <div class="info-link">
-      📌 <strong>Formulário de Solicitação de Computador:</strong> 
+      <strong>Formulário de Solicitação de Computador:</strong> 
       <a href="https://experian.service-now.com/now/nav/ui/classic/params/target/com.glideapp.servicecatalog_cat_item_view.do%3Fv%3D1%26sysparm_id%3D0ec69973db6b13402511fa910f9619cb" target="_blank" rel="noopener">Clique Aqui</a>
     </div>
 
@@ -37,43 +37,43 @@
 
     <div class="form-grid">
       <div class="form-group">
-        <label>👤 Nome do colaborador</label>
+        <label>Nome do colaborador</label>
         <input type="text" id="colaborador" placeholder="Nome completo">
       </div>
       <div class="form-group">
-        <label>🔑 Login</label>
+        <label>Login</label>
         <input type="text" id="login" placeholder="Login de rede">
       </div>
       <div class="form-group">
-        <label>📧 E-Mail</label>
+          <label>E-Mail</label>
         <input type="email" id="email" placeholder="email@empresa.com">
       </div>
       <div class="form-group">
-        <label>📍 Localidade padrão</label>
+        <label>Localidade padrão</label>
         <input type="text" id="localidade" placeholder="Andar, sala, etc.">
       </div>
       <div class="form-group">
-        <label>🏢 BU</label>
+        <label>BU</label>
         <input type="text" id="bu" placeholder="Unidade de negócio">
       </div>
       <div class="form-group">
-        <label>💼 Cargo</label>
+        <label>Cargo</label>
         <input type="text" id="cargo" placeholder="Cargo do colaborador">
       </div>
       <div class="form-group">
-        <label>💰 Centro de custo</label>
+        <label>Centro de custo</label>
         <input type="text" id="centroCusto" placeholder="Centro de custo">
       </div>
       <div class="form-group">
-        <label>💻 Tipo de Equipamento</label>
+        <label>Tipo de Equipamento</label>
         <input type="text" id="tipoEquipamento" placeholder="Desktop, Laptop ou MacBook">
       </div>
       <div class="form-group">
-        <label>📝 Descrição da solicitação</label>
+        <label>Descrição da solicitação</label>
         <textarea id="descricao" rows="3" placeholder="Descreva a solicitação..."></textarea>
       </div>
       <div class="form-group">
-        <label>🤔 Motivo</label>
+        <label>Motivo</label>
         <textarea id="motivo" rows="3" placeholder="Informe o motivo..."></textarea>
       </div>
     </div>
@@ -87,7 +87,7 @@
 
   <!-- LOG -->
   <div class="card">
-    <h3>📝 Log gerado (copie e cole no chamado)</h3>
+    <h3>Prévia da fraseologia (copie e cole no chamado)</h3>
     <div class="log-preview" id="Log">
       Clique em "Gerar Log" para começar
     </div>
@@ -98,20 +98,13 @@
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
 
 <script>
-window.gerarLog = function() {
-  if (!validarCamposObrigatorios()) return;
-
+// Monta a fraseologia com o estado atual dos campos: só as linhas
+// preenchidas entram (nenhum campo é obrigatório isoladamente).
+function montarFraseologia() {
   const colaborador = document.getElementById('colaborador').value.trim();
   const login = document.getElementById('login').value.trim();
   const email = document.getElementById('email').value.trim();
@@ -123,10 +116,7 @@ window.gerarLog = function() {
   const descricao = document.getElementById('descricao').value.trim();
   const motivo = document.getElementById('motivo').value.trim();
 
-  if (!colaborador && !login && !email && !localidade && !bu && !cargo && !centroCusto && !tipoEquipamento && !descricao && !motivo) {
-    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
-    return;
-  }
+  if (!colaborador && !login && !email && !localidade && !bu && !cargo && !centroCusto && !tipoEquipamento && !descricao && !motivo) return null;
 
   let logTexto = '';
   if (colaborador) logTexto += `Nome do colaborador: ${colaborador}\n`;
@@ -140,9 +130,23 @@ window.gerarLog = function() {
   if (descricao) logTexto += `Descrição da solicitação: ${descricao}\n`;
   if (motivo) logTexto += `Motivo: ${motivo}`;
 
-  document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
+  return logTexto;
+}
+
+window.gerarLog = function() {
+  const logTexto = montarFraseologia();
+
+  if (!logTexto) {
+    mostrarToast('⚠️ Preencha pelo menos um campo antes de gerar o log!', 'warning');
+    return;
+  }
+
+  renderizarPrevia(logTexto);
   mostrarToast('✅ Log gerado!', 'success');
 };
+
+// Prévia ao vivo: o log se atualiza conforme os campos mudam.
+configurarPreviaAoVivo(montarFraseologia);
 </script>
 
 </body>

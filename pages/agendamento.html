@@ -35,12 +35,12 @@
 
     <div class="form-grid">
       <div class="form-group">
-        <label>📅 Data do Agendamento</label>
+        <label>Data do Agendamento</label>
         <input type="date" id="dataAgendamento" required>
       </div>
 
       <div class="form-group">
-        <label>⏰ Hora do Agendamento</label>
+        <label>Hora do Agendamento</label>
         <input type="time" id="horaAgendamento" value="09:00" required>
       </div>
     </div>
@@ -54,7 +54,7 @@
 
   <!-- LOG -->
   <div class="card">
-    <h3>📝 Log gerado (copie e cole no chamado)</h3>
+    <h3>Prévia da fraseologia (copie e cole no chamado)</h3>
     <div class="log-preview" id="Log">
       Clique em "Gerar Log" para começar
     </div>
@@ -65,42 +65,45 @@
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
 <script src="../js/confirmacao-data.js"></script>
 
 <script>
+// Monta a fraseologia com o estado atual dos campos; o que ainda não
+// foi preenchido aparece como espaço reservado (________), que também
+// marca a prévia como incompleta para bloquear cópia.
+function montarFraseologia() {
+  const data = document.getElementById('dataAgendamento').value;
+  const hora = document.getElementById('horaAgendamento').value || '________';
+
+  if (!data && !hora) return null;
+
+  const dataFormatada = data ? formatarDataBR(data) : '____/____/____';
+  return `Atendimento agendado, conforme solicitado pelo colaborador para: ${dataFormatada} às ${hora}.`;
+}
+
 window.gerarLog = function () {
   if (!validarCamposObrigatorios()) return;
 
-  const dataInput = document.getElementById('dataAgendamento').value;
-  const hora = document.getElementById('horaAgendamento').value;
-
   confirmarDataAntesDe(() => {
-    const [ano, mes, dia] = dataInput.split('-');
-    const dataFormatada = `${dia}/${mes}/${ano}`;
-
-    const logTexto = `Atendimento agendado, conforme solicitado pelo colaborador para: ${dataFormatada} às ${hora}.`;
-
-    document.getElementById('Log').innerHTML = logTexto;
+    renderizarPrevia(montarFraseologia());
     mostrarToast('✅ Log gerado!', 'success');
   });
 };
 
 // Confirmação obrigatória da data do agendamento antes de gerar/copiar.
 // Agendamento é sempre futuro: datas anteriores a hoje são bloqueadas.
+// limparLogAoInvalidar fica false: a prévia ao vivo já acompanha a data,
+// então não há texto defasado para limpar.
 configurarConfirmacaoData({
   campo: 'dataAgendamento',
   restringirPassado: true,
-  limparLogAoInvalidar: true
+  limparLogAoInvalidar: false
 });
+
+// Prévia ao vivo: o log se atualiza conforme os campos mudam.
+configurarPreviaAoVivo(montarFraseologia);
 </script>
 
 </body>

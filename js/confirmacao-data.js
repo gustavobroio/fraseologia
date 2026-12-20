@@ -54,6 +54,9 @@
   }
 
   function formatarDataISO(iso) {
+    // Usa o helper compartilhado do main.js quando disponível
+    // (mesma formatação local, sem UTC); mantém fallback próprio.
+    if (typeof window.formatarDataBR === 'function') return window.formatarDataBR(iso);
     const [ano, mes, dia] = iso.split('-');
     return `${dia}/${mes}/${ano}`;
   }

@@ -30,7 +30,7 @@
 
     <div class="form-grid">
       <div class="form-group">
-        <label>📋 Tipo de Cancelamento</label>
+        <label>Tipo de Cancelamento</label>
         <select id="tipoCancelamento">
           <option value="">Selecione</option>
           <option value="indevido">Abertura indevida</option>
@@ -38,7 +38,7 @@
         </select>
       </div>
       <div class="form-group">
-        <label>🔢 Número do chamado correto</label>
+        <label>Número do chamado correto</label>
         <input type="text" id="chamadoCorreto" placeholder="Ex: INC123456">
       </div>
     </div>
@@ -52,7 +52,7 @@
 
   <!-- LOG -->
   <div class="card">
-    <h3>📝 Log gerado (copie e cole no chamado)</h3>
+    <h3>Prévia da fraseologia (copie e cole no chamado)</h3>
     <div class="log-preview" id="Log">
       Clique em "Gerar Log" para começar
     </div>
@@ -63,17 +63,37 @@
 
 </div>
 
-<!-- DARK MODE -->
-<button id="darkModeToggle"
-        class="btn-toggle-dark-fixed"
-        onclick="toggleDarkMode()">
-  🌙 Dark Mode
-</button>
-
 <script src="../js/main.js"></script>
 <script src="../js/components.js"></script>
 
 <script>
+// Monta a fraseologia com o estado atual dos campos. Sem tipo
+// selecionado não há prévia; sem chamado informado, o número aparece
+// como espaço reservado (que também bloqueia a cópia até ser preenchido).
+function montarFraseologia() {
+  const tipo = document.getElementById('tipoCancelamento').value;
+  const chamado = document.getElementById('chamadoCorreto').value.trim();
+
+  if (!tipo) return null;
+
+  let logTexto = '';
+
+  if (tipo === 'indevido') {
+    logTexto = `Trata-se de um registro indevido de ticket.
+Chamado aberto incorretamente, devendo ser tratado como requisição.
+Chamado correto: ${chamado || '________'}.
+Atendimento será realizado através do chamado informado.
+Evidência em anexo.`;
+  } 
+  else if (tipo === 'duplicado') {
+    logTexto = `Trata-se de um chamado duplicado.
+Atendimento será realizado através do chamado: ${chamado || '________'}.
+Evidência em anexo.`;
+  }
+
+  return logTexto;
+}
+
 window.gerarLog = function() {
   const tipo = document.getElementById('tipoCancelamento').value;
   const chamado = document.getElementById('chamadoCorreto').value.trim();
@@ -87,24 +107,12 @@ window.gerarLog = function() {
     return;
   }
 
-  let logTexto = '';
-
-  if (tipo === 'indevido') {
-    logTexto = `Trata-se de um registro indevido de ticket.
-Chamado aberto incorretamente, devendo ser tratado como requisição.
-Chamado correto: ${chamado}.
-Atendimento será realizado através do chamado informado.
-Evidência em anexo.`;
-  } 
-  else if (tipo === 'duplicado') {
-    logTexto = `Trata-se de um chamado duplicado.
-Atendimento será realizado através do chamado: ${chamado}.
-Evidência em anexo.`;
-  }
-
-  document.getElementById('Log').innerHTML = logTexto.replace(/\n/g, '<br>');
+  renderizarPrevia(montarFraseologia());
   mostrarToast('✅ Log gerado!', 'success');
 };
+
+// Prévia ao vivo: o log se atualiza conforme os campos mudam.
+configurarPreviaAoVivo(montarFraseologia);
 </script>
 
 </body>
